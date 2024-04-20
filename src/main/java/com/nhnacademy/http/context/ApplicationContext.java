@@ -18,7 +18,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
-//TODO#2 - Context를 구현합니다.
+//Context를 구현합니다.
 public class ApplicationContext  implements Context{
     ConcurrentMap<String, Object> objectMap;
 

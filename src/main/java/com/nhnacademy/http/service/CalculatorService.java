@@ -30,6 +30,7 @@ public class CalculatorService implements HttpService{
         String op = httpRequest.getParameter("op");
         String b = httpRequest.getParameter("b");
 
+        //TODO#2 java -jar calculator.jar 10 + 20  명령을 실행 합니다.
         String[] cmd = new String[]{"java","-jar",calculatorJar,a,op,b};
         ProcessBuilder processBuilder = new ProcessBuilder(cmd);
 
@@ -37,7 +38,9 @@ public class CalculatorService implements HttpService{
         StringBuilder result = new StringBuilder();
 
         try {
+            //TODO#3 Process 단위로 calculator.jar 실행 됩니다.
             Process process = processBuilder.start();
+            //TODO#4 BufferedReader를 사용해서 Calculator.jar 실행 후 응답을 읽습니다.
             BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
             String line;
             while( Objects.nonNull(line=reader.readLine())){
@@ -50,7 +53,7 @@ public class CalculatorService implements HttpService{
 
         //Body-설정
         String responseBody = null;
-
+        //TODO#5 Calculaotr.jar 실행후 응답되는 결과를 calc.html에 표현 합니다.
         try {
             responseBody = ResponseUtils.tryGetBodyFormFile(httpRequest.getRequestURI());
             responseBody = responseBody.replace("${a}", a);
@@ -74,6 +77,12 @@ public class CalculatorService implements HttpService{
             throw new RuntimeException(e);
         }
 
-
     }
 }
+
+/*
+    TODO#6 Calculator가 Java로 만든 간단한 cgi 프로그램 입니다. 웹 서버는 모든 요청을 받아 외부 프로그램을 실행 합니다.
+     CGI 프로그램은 하나에 요청을 하나의 process가 실행 합니다.
+    즉 요청을 보다 효율적으로 처리하기위해서 Multi Thread 기반으로 요청을 처리합니다.
+
+*/

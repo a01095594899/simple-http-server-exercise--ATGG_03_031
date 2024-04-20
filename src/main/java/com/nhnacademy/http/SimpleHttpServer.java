@@ -51,7 +51,7 @@ public class SimpleHttpServer {
         //workerThreadPool 초기화 합니다.
         workerThreadPool = new WorkerThreadPool(requestChannel);
 
-        /*TODO#4 Context에 HttpService Object 등록
+        /*Context에 HttpService Object 등록
         * * ex)  context.setAttribute("/index.html",new IndexHttpService());
         * index.html 과 info.html을 등록 합니다.
         * */
@@ -59,9 +59,10 @@ public class SimpleHttpServer {
         Context context = ContextHolder.getApplicationContext();
         context.setAttribute("/index.html",new IndexHttpService());
         context.setAttribute("/info.html", new InfoHttpService());
+        //TODO#1 http://localhost:8080/calc.html?a=10&b=20&op=+ 호출했을 때 10+20=30이 출력되는 Service를 Context에 등록합니다.
         context.setAttribute("/calc.html", new CalculatorService());
 
-        /*TODO#5 Counter 구현을 위해서 CounterUtils.CONTEXT_COUNTER_NAME 으로, 0l 을 context에 등록 합니다.
+        /*Counter 구현을 위해서 CounterUtils.CONTEXT_COUNTER_NAME 으로, 0l 을 context에 등록 합니다.
         *  */
         context.setAttribute(CounterUtils.CONTEXT_COUNTER_NAME,0l);
 
