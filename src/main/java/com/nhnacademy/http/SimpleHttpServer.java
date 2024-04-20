@@ -16,6 +16,7 @@ import com.nhnacademy.http.channel.HttpJob;
 import com.nhnacademy.http.channel.RequestChannel;
 import com.nhnacademy.http.context.Context;
 import com.nhnacademy.http.context.ContextHolder;
+import com.nhnacademy.http.service.CalculatorService;
 import com.nhnacademy.http.service.IndexHttpService;
 import com.nhnacademy.http.service.InfoHttpService;
 import com.nhnacademy.http.util.CounterUtils;
@@ -58,6 +59,7 @@ public class SimpleHttpServer {
         Context context = ContextHolder.getApplicationContext();
         context.setAttribute("/index.html",new IndexHttpService());
         context.setAttribute("/info.html", new InfoHttpService());
+        context.setAttribute("/calc.html", new CalculatorService());
 
         /*TODO#5 Counter 구현을 위해서 CounterUtils.CONTEXT_COUNTER_NAME 으로, 0l 을 context에 등록 합니다.
         *  */
