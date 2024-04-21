@@ -81,8 +81,7 @@ public class CalculatorService implements HttpService{
 }
 
 /*
-    TODO#6 Calculator가 Java로 만든 간단한 cgi 프로그램 입니다. 웹 서버는 모든 요청을 받아 외부 프로그램을 실행 합니다.
+    TODO#6 Calculator는 Java로 만든 간단한 cgi 프로그램 입니다. 웹 서버는 모든 요청을 받아 외부 프로그램을 실행 합니다.
      CGI 프로그램은 하나에 요청을 하나의 process가 실행 합니다.
-    즉 요청을 보다 효율적으로 처리하기위해서 Multi Thread 기반으로 요청을 처리합니다.
-
+     요청을 보다 효율적으로 처리하기위해서 CGI 방식 보다는 Multi Thread 기반으로 처리해야 합니다.
 */
