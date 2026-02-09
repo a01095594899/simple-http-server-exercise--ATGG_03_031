@@ -28,7 +28,7 @@ import java.util.Optional;
 class SimpleHttpServerTest {
     static SimpleHttpServer simpleHttpServer;
 
-    static int TEST_PORT = 9999;
+    static int TEST_PORT = 8080;
 
     @BeforeAll
     static void beforeAllSetUp(){
@@ -58,6 +58,7 @@ class SimpleHttpServerTest {
         log.debug("response:{}",response.body());
 
         //TODO#100 - response.statusCode() == 200 검증 합니다.
+        Assertions.assertEquals(200, response.statusCode());
 
     }
 
@@ -73,7 +74,12 @@ class SimpleHttpServerTest {
 
         //TODO#101 - response.body() 'hello' or 'java' 문자열이 포함되었는지 검증 합니다.
         Assertions.assertAll(
-
+                ()->{
+                    Assertions.assertTrue(response.body().contains("hello"));
+                },
+                ()->{
+                    Assertions.assertTrue(response.body().contains("java"));
+                }
         );
     }
 
@@ -91,6 +97,7 @@ class SimpleHttpServerTest {
         log.debug("contentType:{}",actual);
 
         //TODO#102 contentType이 'text/html' 검증 합니다.
+        Assertions.assertTrue(actual.contains("text/html"));
 
 
     }
@@ -99,6 +106,17 @@ class SimpleHttpServerTest {
     @DisplayName("charset utf-8")
     void request4() throws URISyntaxException, IOException, InterruptedException {
         //TODO#103 contentType header의 charset=utf-8 인지 검증 합니다.
+        HttpClient httpClient = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(String.format("http://localhost:%d",TEST_PORT)))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+        Optional<String> contentTypeOptional = response.headers().firstValue("Content-Type");
+        String actual = contentTypeOptional.get().toLowerCase();
+        log.debug("contentType:{}",actual);
+
+        Assertions.assertTrue(actual.contains("utf-8"));
 
 
     }
@@ -108,6 +126,17 @@ class SimpleHttpServerTest {
     @DisplayName("Content-Length")
     void request5() throws URISyntaxException, IOException, InterruptedException {
         //TODO#104 content-Length 값이 존재하는지 검증 합니다.
+        HttpClient httpClient = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(String.format("http://localhost:%d",TEST_PORT)))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+        Optional<String> contentLengthOptional = response.headers().firstValue("Content-Length");
+        String actual = contentLengthOptional.get();
+
+        log.debug("Content-Length:{}",actual);
+        Assertions.assertTrue(Objects.nonNull(actual) && !actual.isBlank() );
 
     }
 
