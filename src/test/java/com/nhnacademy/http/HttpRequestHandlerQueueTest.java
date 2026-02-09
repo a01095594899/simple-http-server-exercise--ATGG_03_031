@@ -63,7 +63,7 @@ class HttpRequestHandlerQueueTest {
 
         log.debug("requestQueue-size:{}",requestQueue.size());
         //TODO#101 - requestQueue.size() 10인지 검증 합니다.
-
+        Assertions.assertEquals(10,requestQueue.size());
 
     }
 
@@ -71,7 +71,8 @@ class HttpRequestHandlerQueueTest {
     @DisplayName("getRequest : socket0")
     void getRequest(){
         //TODO#102 httpRequestHandler.getRequest(); 호출 했을 때 socket0 반환되는지 검증 합니다.
-
+        TestSocket actual = (TestSocket) httpRequestHandler.getRequest();
+        Assertions.assertEquals("socket0", actual.getName());
     }
 
     @Test
@@ -108,13 +109,15 @@ class HttpRequestHandlerQueueTest {
         consumer.start();
 
         //TODO#103 producer or consumer thread가 실행 중 이라면 대기 합니다. yield()를 이용해서 구현 하세요.
-
+        while (producer.isAlive() || consumer.isAlive()){
+            Thread.yield();
+        }
 
         Try<Object> readFieldValue = ReflectionUtils.tryToReadFieldValue(HttpRequestHandler.class, "requestQueue", httpRequestHandler);
         Queue<Socket> requestQueue= (Queue<Socket>) readFieldValue.get();
 
         //TODO#104 requestQueue.size()가 10인지 검증 합니다.
-
+        Assertions.assertEquals(10,requestQueue.size());
     }
 
 

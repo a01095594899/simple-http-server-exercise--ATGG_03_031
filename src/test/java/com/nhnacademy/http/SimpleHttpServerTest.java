@@ -52,7 +52,7 @@ class SimpleHttpServerTest {
         log.debug("response:{}",response.body());
 
         //TODO#105 threadB 문자열이 포함되었는지 검증 합니다.
-
+        Assertions.assertTrue(response.body().toString().toLowerCase().contains("threadb"));
     }
 
     @Test
@@ -68,7 +68,7 @@ class SimpleHttpServerTest {
         log.debug("response:{}",response.body());
 
         //TODO#106 threadA 문자열이 포함되었는지 검증 합니다.
-
+        Assertions.assertTrue(response.body().toString().toLowerCase().contains("threada"));
     }
 
     @Test
@@ -76,7 +76,14 @@ class SimpleHttpServerTest {
     @DisplayName("status code : 200 ok")
     void request1() throws URISyntaxException, IOException, InterruptedException {
         //TODO#107 response.statusCode()인지 검증 합니다.
+        HttpClient httpClient = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(String.format("http://localhost:%d",TEST_PORT)))
+                .build();
 
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+        log.debug("response:{}",response.body());
+        Assertions.assertEquals(200, response.statusCode());
     }
 
     @Test
@@ -85,6 +92,21 @@ class SimpleHttpServerTest {
     void request2() throws URISyntaxException, IOException, InterruptedException {
         //TODO#108 response.body()에 'hello' or 'java' 문자열이 포함되는지 검증 합니다.
 
+        HttpClient httpClient = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(String.format("http://localhost:%d",TEST_PORT)))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+
+        Assertions.assertAll(
+                ()->{
+                    Assertions.assertTrue(response.body().contains("hello"));
+                },
+                ()->{
+                    Assertions.assertTrue(response.body().contains("java"));
+                }
+        );
     }
 
     @Test
@@ -92,6 +114,18 @@ class SimpleHttpServerTest {
     @DisplayName("content-type")
     void request3() throws URISyntaxException, IOException, InterruptedException {
         //TODO#109 Content-Type header가 text/html 인지 검증 합니다.
+
+        HttpClient httpClient = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(String.format("http://localhost:%d",TEST_PORT)))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+        Optional<String> contentTypeOptional = response.headers().firstValue("Content-Type");
+        String actual = contentTypeOptional.get().toLowerCase();
+        log.debug("contentType:{}",actual);
+
+        Assertions.assertTrue(actual.contains("text/html"));
 
     }
 
@@ -101,11 +135,23 @@ class SimpleHttpServerTest {
     void request4() throws URISyntaxException, IOException, InterruptedException {
         //TODO#110 charset이 utf-8인지 검증 합니다.
 
+        HttpClient httpClient = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(String.format("http://localhost:%d",TEST_PORT)))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request,HttpResponse.BodyHandlers.ofString());
+        Optional<String> contentTypeOptional = response.headers().firstValue("Content-Type");
+        String actual = contentTypeOptional.get().toLowerCase();
+        log.debug("contentType:{}",actual);
+
+        Assertions.assertTrue(actual.contains("utf-8"));
+
     }
 
     @AfterAll
     static void tearDown() throws InterruptedException {
-       Thread.sleep(1000);
+        Thread.sleep(1000);
     }
 
 }
