@@ -44,6 +44,46 @@ public class HttpJob implements Executable {
         //<html><body><h1>thread-1:hello java</h1></body>
         //<html><body><h1>thread-2:hello java</h1></body>
         //....
+        StringBuilder requestBuilder=new StringBuilder();
+        try(BufferedReader bufferedReader=new BufferedReader(new InputStreamReader(client.getInputStream()));
+            BufferedWriter bufferedWriter=new BufferedWriter(new OutputStreamWriter(client.getOutputStream()));
+        ){
+            while (true){
+                String line=bufferedReader.readLine();
+                requestBuilder.append(line);
+                log.debug("line:{}",line);
+                if(Objects.isNull(line)||line.length()==0){
+                    break;
+                }
+            }
+
+            StringBuilder responseBody=new StringBuilder();
+            responseBody.append("<html>");
+            responseBody.append("<body>");
+            responseBody.append(String.format("<h1>{%s}hello java</h1>",Thread.currentThread().getName()));
+            responseBody.append("</body>");
+            responseBody.append("</html>");
+
+            StringBuilder responseHeader=new StringBuilder();
+
+            responseHeader.append(String.format("HTTP/1.0 200 OK%s", CRLF));
+            responseHeader.append(String.format("Server: HTTP server/0.1%s",CRLF));
+            responseHeader.append(String.format("Content-type: text/html; charset=%s%s","UTF-8",CRLF));
+            responseHeader.append(String.format("Connection: Closed%s",CRLF));
+            responseHeader.append(String.format("Content-Length:%d %s%s",CRLF,CRLF));
+
+            bufferedWriter.write(responseHeader.toString());
+            bufferedWriter.write(responseBody.toString());
+            bufferedWriter.flush();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }finally {
+            try {
+                client.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
 
     }
 }
