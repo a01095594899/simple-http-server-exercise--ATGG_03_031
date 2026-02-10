@@ -31,14 +31,21 @@ public class IndexHttpService implements HttpService{
 
         //Body-설정
         String responseBody = null;
-        
+        try{
+            responseBody=ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI()); //httpRequest.getRequestURI()로 요청된 경로에 해당 파일이 있으면 읽고, 내용을 HTTP 응답바디로 사용
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         //Header-설정
-        String responseHeader = null;
+        String responseHeader = ResponseUtils.createResponseHeader(200,"UTF-8",responseBody.length());
 
 
         //PrintWriter 응답
         try(PrintWriter bufferedWriter = null){
-
+            bufferedWriter.write(responseHeader);
+            bufferedWriter.write(responseBody);
+            bufferedWriter.flush();
+            log.debug("body:{}",responseBody.toString());
 
         } catch (Exception e) {
             throw new RuntimeException(e);
