@@ -35,10 +35,11 @@ public class HttpJob implements Executable {
         /*TODO#5 client null check, IllegalArgumentException 발생 합니다. 적절한 ErrorMessage를 작성하세요
             httpRequest, httpResponse, client 초기화 합니다.
          */
+        if(client==null) throw new IllegalArgumentException("클라이언트 비어있음");
 
-        this.httpRequest = null;
-        this.httpResponse = null;
-        this.client = null;
+        this.httpRequest = new HttpRequestImpl(client);
+        this.httpResponse =new HttpResponseImpl(client);
+        this.client = client;
     }
 
     public HttpRequest getHttpRequest() {
@@ -62,23 +63,50 @@ public class HttpJob implements Executable {
              - ResponseUtils.createResponseHeader() - responseHeader 를 생성 합니다.
         */
         if(!ResponseUtils.isExist(httpRequest.getRequestURI())){
-            //404 - not -found
-            responseBody = null;
-            responseHeader = null;
+            try {
+                //404 - not -found
+                responseBody = ResponseUtils.tryGetBodyFromFile(ResponseUtils.DEFAULT_404);
+                responseHeader = ResponseUtils.createResponseHeader(404,"utf-8",responseBody.getBytes( "utf-8").length);
+            }catch (IOException e){
+                throw new RuntimeException(e);
+            }
         }else{
             //파일이 존재 한다면..
             /*TODO#8 responseBody에 응답할 html 파일을 읽습니다.
               - ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI()) 이용하여 구현 합니다.
             */
+            try {
+                ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
 
-            responseBody = null;
-            responseHeader = null;
+            try {
+                responseHeader=ResponseUtils.createResponseHeader(200,"UTF-8",responseBody.getBytes("utf-8").length);
+            } catch (UnsupportedEncodingException e) {
+                throw new RuntimeException(e);
+            }
+
         }
 
         //TODO#12 BufferWriter를 사용 하여 responseHeader, responseBody를 client에게 응답 합니다.
-        BufferedWriter bufferedWriter = null;
+        try(BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(client.getOutputStream()))){
+            bufferedWriter.write(responseBody);
+            bufferedWriter.write(responseHeader);
+            bufferedWriter.flush();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
         //TODO#13 client에게 응답 후 cleint와 연결을 종료 합니다.
-
+        finally {
+            try {
+                if(Objects.nonNull(client) && client.isConnected()){
+                    client.close();
+                }
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 }
