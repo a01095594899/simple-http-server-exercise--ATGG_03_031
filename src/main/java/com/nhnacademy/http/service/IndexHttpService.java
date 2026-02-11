@@ -31,22 +31,22 @@ public class IndexHttpService implements HttpService{
         String responseBody = null;
 
         try {
-            responseBody = ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI());
+            responseBody = ResponseUtils.tryGetBodyFromFile(httpRequest.getRequestURI());   //클라이언트가 요청한 URI,해당 파일 내용 읽어서 문자열로 변환(index.html파일 전체 문자열로)->Body 설정
             //TODO#9 CounterUtils.increaseAndGet()를 이용해서 context에 있는 counter 값을 증가시키고, 반환되는 값을 index.html에 반영 합니다.
             //${count} <-- counter 값을 치환 합니다.
-            responseBody = null;
+            responseBody = responseBody.replace("${count}",String.valueOf(CounterUtils.increaseAndGet()));  //HTML안 ${count}라는 문자열 있다고 가정, 서버 전역 카운터 1증가,그 증가값을 ${count}에 넣음
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
         //Header-설정
-        String responseHeader = ResponseUtils.createResponseHeader(200,"UTF-8",responseBody.length());
+        String responseHeader = ResponseUtils.createResponseHeader(200,"UTF-8",responseBody.length());  //HTTP 응답헤더 생성 : 상태코드:200(성공),문자셋:UTF-8, Content-Length:바디 길이
 
-        //PrintWriter 응답
-        try(PrintWriter bufferedWriter = httpResponse.getWriter();){
-            bufferedWriter.write(responseHeader);
-            bufferedWriter.write(responseBody);
-            bufferedWriter.flush();
+        //PrintWriter 응답    응답 전송
+        try(PrintWriter bufferedWriter = httpResponse.getWriter();){    //소켓 OutputStream을 감싼 PrintWriter 가져옴, 자동 close(try-resource)
+            bufferedWriter.write(responseHeader);   //1.헤더 먼저 쓰고
+            bufferedWriter.write(responseBody);     //2.바디 쓰고
+            bufferedWriter.flush();                 //3.flush로 실제 전송
             log.debug("body:{}",responseBody.toString());
         } catch (IOException e) {
             throw new RuntimeException(e);

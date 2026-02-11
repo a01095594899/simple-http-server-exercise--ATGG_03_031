@@ -36,9 +36,10 @@ public class InfoHttpService implements HttpService {
             throw new RuntimeException(e);
         }
 
+        //Info는 Index흐름에 파라미터 처리가 추가됨
         String id =  httpRequest.getParameter("id");
         String name= httpRequest.getParameter("name");
-        name = URLDecoder.decode(name, StandardCharsets.UTF_8);
+        name = URLDecoder.decode(name, StandardCharsets.UTF_8); //한글문자는 URL에서 깨져서 옴, name에 디코딩 필수
         String age = httpRequest.getParameter("age");
 
         log.debug("id:{}",id);
@@ -51,7 +52,7 @@ public class InfoHttpService implements HttpService {
 
         //TODO#10 CounterUtils.increaseAndGet()를 이용해서 context에 있는 counter 값을 증가시키고, 반환되는 값을 info.html에 반영 합니다.
         // ${count} <-- counter 값을 치환 합니다.
-        responseBody = null;
+        responseBody = responseBody.replace("${count}",String.valueOf(CounterUtils.increaseAndGet()));
 
         //Header-설정
         String responseHeader = ResponseUtils.createResponseHeader(200,"UTF-8",responseBody.getBytes().length);

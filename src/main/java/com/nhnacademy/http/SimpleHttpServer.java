@@ -47,30 +47,37 @@ public class SimpleHttpServer {
         }
         this.port = port;
         //RequestChannel() 초기화 합니다.
-        requestChannel = new RequestChannel();
+        requestChannel = new RequestChannel();  //요청 대기열(큐) 생성, 워커스레드가 여기서 꺼내 처리함(메인스레드가 accept한 소켓을 HttpJob으로 감싸 여기에 넣음)
 
         //workerThreadPool 초기화 합니다.
-        workerThreadPool = new WorkerThreadPool(requestChannel);
+        workerThreadPool = new WorkerThreadPool(requestChannel);    //워커 스레드 풀, 내부 워커들이 같은 requestChannel을 공유, 워커들은 채널에서 계속 일거리(HttpJob)을 꺼내 처리할수있음(대기줄에서 손님을 꺼내 처리하는 직원들)
 
         /*TODO#4 Context에 HttpService Object 등록
           - ex)  context.setAttribute("/index.html",new IndexHttpService());
           - index.html, info.html, 404.html, 405.html 을 등록 합니다.
         */
-        Context context = null;
+        //ApplicationContext에 HttpService 등록(라우팅 테이블)(요청 URI에 맞는 서비스를 찾는 지도)
+        Context context = ContextHolder.getApplicationContext();
+        context.setAttribute("/index.html",new IndexHttpService());
+        context.setAttribute("/info.html",new InfoHttpService());
+        context.setAttribute("/404.html",new NotFoundHttpService());
+        context.setAttribute("/405.html",new MethodNotAllowedService());
 
         /*TODO#5 Counter 구현을 위해서 CounterUtils.CONTEXT_COUNTER_NAME 으로, 0l 을 context에 등록 합니다.
          */
+        context.setAttribute(CounterUtils.CONTEXT_COUNTER_NAME,0l); //Counter 초기값 등록(요청수/접속 수 같은 전역 카운터를 위한 초기값)
+
 
     }
 
     public void start(){
         //workerThreadPool을 시작 합니다.
-        workerThreadPool.start();
+        workerThreadPool.start();   //풀 시작(requestChannel에서 take()로 작업 꺼내기->HttpJob 처리하기(요청파싱->서비스 찾기->응답 쓰기))
 
         try(ServerSocket serverSocket = new ServerSocket(8080);){
             while(true){
-                Socket client = serverSocket.accept();
-                requestChannel.addHttpJob(new HttpJob(client));
+                Socket client = serverSocket.accept();      //연결 받기(메인 스레드는 HTTP 처리 x , 연결 받아서 큐에 던지고 끝 O)
+                requestChannel.addHttpJob(new HttpJob(client)); //그 소켓을 HttpJob으로 감싸서 requestChannel에 넣기
             }
         }catch (IOException e){
             log.error("server error:{}",e);
