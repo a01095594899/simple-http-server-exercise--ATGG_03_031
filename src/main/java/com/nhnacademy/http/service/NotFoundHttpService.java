@@ -30,14 +30,22 @@ public class NotFoundHttpService implements HttpService{
     @Override
     public void doGet(HttpRequest httpRequest, HttpResponse httpResponse) {
         //Body-설정
-        String responseBody = null;
+        String responseBody=null;
+        try {
+            responseBody = ResponseUtils.tryGetBodyFromFile(ResponseUtils.DEFAULT_404);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
-        //Header-설정
-        String responseHeader = null;
+        //Header-설정 (요청한 리소스를 찾지 못했으므로 (404), UTF-8 인코딩을 쓰고, 이 길이만큼의 바디가 뒤따른다는 HTTP 응답 헤더를 생성한다)
+        String responseHeader = ResponseUtils.createResponseHeader(ResponseUtils.HttpStatus.NOT_FOUND.getCode(), "UTF-8",responseBody.length());
 
         //PrintWriter 응답
-        try(PrintWriter bufferedWriter = null;){
-
+        try(PrintWriter bufferedWriter = httpResponse.getWriter();){
+            bufferedWriter.write(responseHeader);
+            bufferedWriter.write(responseBody);
+            bufferedWriter.flush();
+            log.debug("body:{}",responseBody.toString());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
