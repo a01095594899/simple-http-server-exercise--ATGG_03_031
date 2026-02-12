@@ -19,7 +19,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.atomic.AtomicLong;
 
-
+//TCP 연결을 수락하고, 요청을 2개의 워커 스레드에게 분배하는 서버 메인 클래스
 @Slf4j
 public class SimpleHttpServer {
 
@@ -40,9 +40,9 @@ public class SimpleHttpServer {
     }
 
     public void start(){
-        try(ServerSocket serverSocket = new ServerSocket(port);){
+        try(ServerSocket serverSocket = new ServerSocket(port);){   //1.서버 포트 오픈
 
-            HttpRequestHandler httpRequestHandlerA = new HttpRequestHandler();
+            HttpRequestHandler httpRequestHandlerA = new HttpRequestHandler();  //2.워커 스레드 생성
             HttpRequestHandler httpRequestHandlerB = new HttpRequestHandler();
 
             //TODO#11 threadA를 생성하고 시작 합니다. thread-name : threadA 설정 합니다.
@@ -56,11 +56,12 @@ public class SimpleHttpServer {
             threadB.start();
 
             while(true){
-                Socket client = serverSocket.accept();
+                Socket client = serverSocket.accept();  //3.TCP 연결 수락
                 /*TODO#13 count값이 짝수이면 httpRequestHandlerA에 client를 추가 합니다.
                           count값이 홀수라면 httpRequestHandlerB에 clinet를 추가 합니다.
                 */
-                long count=atomicCounter.incrementAndGet();
+                //4.요청 분배
+                long count=atomicCounter.incrementAndGet(); //동시성 환경에서 안전하게 카운트 1증가, 증가된 값 반환
                 if(count%2==0){
                     httpRequestHandlerA.addRequest(client);
                 }else {
