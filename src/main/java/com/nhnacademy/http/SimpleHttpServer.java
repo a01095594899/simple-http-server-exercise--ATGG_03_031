@@ -113,7 +113,7 @@ public class SimpleHttpServer {
                 responseHeader.append(String.format("Content-Length: %d%s",responseBody.toString().getBytes().length,CRLF));
 
                 //TODO#14 write Response Header
-                bufferedWriter.write(responseHeader.toString());    //Writer 내부 버퍼에 저장  순서 중요, 상태라인 -> 헤더들 -> 빈줄 -> 바디
+                bufferedWriter.write(responseHeader.toString());    //BuffredeWriter 내부 버퍼에 저장  순서 중요, 상태라인 -> 헤더들 -> 빈줄 -> 바디
 
                 //TODO#15 write Response Body
                 bufferedWriter.write(responseBody.toString());
