@@ -40,10 +40,10 @@ public class SimpleHttpServer {
         }
         this.port = port;
         //TODO#10 RequestChannel() 초기화 합니다.
-        requestChannel = new RequestChannel();
+        requestChannel = new RequestChannel();  //공유 작업큐(여러 워커 스레드들이 동시에 안전하게 작업을 하기위해)
 
         //TODO#11 workerThreadPool 초기화 합니다.
-        workerThreadPool = new WorkerThreadPool(requestChannel);
+        workerThreadPool = new WorkerThreadPool(requestChannel);    //리퀘스트채널 없으면 워커스레드풀 생성 불가
     }
 
     public void start(){
