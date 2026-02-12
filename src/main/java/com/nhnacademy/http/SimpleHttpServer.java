@@ -54,19 +54,21 @@ public class SimpleHttpServer {
 
             try(
                 //TODO#5 client가 연결될 때 까지 대기 합니다.
-                Socket client = serverSocket.accept();
+                Socket client = serverSocket.accept();  //try 끝나면 close()
 
                 //TODO#6 입출력을 위해서  Reader, Writer를 선언 합니다.
-                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream()));
-                BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(client.getOutputStream()));
+                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream())); //try 끝나면 close()
+                BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(client.getOutputStream()));   //try 끝나면 close()
             ) {
 
-                StringBuilder requestBuilder = new StringBuilder();
+                StringBuilder requestBuilder = new StringBuilder(); //문자열을 효율적으로 이어붙이기 위해 쓰는 가변 문자열
                 log.debug("------HTTP-REQUEST_start()");
+
+                //무한루프 돌면서 HTTP요청의 헤더 부분을 한줄씩 읽다가, 빈 줄시 종료
                 while (true) {
                     String line = bufferedReader.readLine();
                     //TODO#7  requestBuilder에 append 합니다.
-                    requestBuilder.append(line);
+                    requestBuilder.append(line);    //요청 전체를 누적 저장(헤더까지만 읽음, 바디는 안읽음)
                     log.debug("{}", line);
 
                     //TODO#8 종료 조건 null or size==0
@@ -85,7 +87,7 @@ public class SimpleHttpServer {
                     </html>
                 */
 
-                StringBuilder responseBody = new StringBuilder();
+                StringBuilder responseBody = new StringBuilder();   //응답 바디
                 responseBody.append("<html>");
                 //html tag를 추가하세요.
                 responseBody.append("<body>");
@@ -96,7 +98,7 @@ public class SimpleHttpServer {
                 StringBuilder responseHeader = new StringBuilder();
 
                 //TODO#10 HTTP/1.0 200 OK
-                responseHeader.append(String.format("HTTP/1.0 200 OK%s",CRLF));
+                responseHeader.append(String.format("HTTP/1.0 200 OK%s",CRLF)); //응답 헤더
 
                 responseHeader.append(String.format("Server: HTTP server/0.1%s",CRLF));
 
@@ -111,13 +113,13 @@ public class SimpleHttpServer {
                 responseHeader.append(String.format("Content-Length: %d%s",responseBody.toString().getBytes().length,CRLF));
 
                 //TODO#14 write Response Header
-                bufferedWriter.write(responseHeader.toString());
+                bufferedWriter.write(responseHeader.toString());    //Writer 내부 버퍼에 저장  순서 중요, 상태라인 -> 헤더들 -> 빈줄 -> 바디
 
                 //TODO#15 write Response Body
                 bufferedWriter.write(responseBody.toString());
 
                 //TODO#16 buffer에 등록된 Response (header, body) flush 합니다.(socket을 통해서 clent에 응답 합니다.)
-                bufferedWriter.flush();
+                bufferedWriter.flush();     //버퍼에 있던 데이터 실제 소켓으로 밀어넣음
 
                 log.debug("header:{}",responseHeader);
                 log.debug("body:{}",responseBody);
