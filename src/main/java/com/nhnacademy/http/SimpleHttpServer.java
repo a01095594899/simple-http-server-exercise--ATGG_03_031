@@ -46,7 +46,7 @@ public class SimpleHttpServer {
             //TODO#3 interrupt가 발생하면 application이 종료 합니다. while 조건을 수정하세요.
             while(!Thread.currentThread().isInterrupted()){
                 //TODO#4 - client가 연결될 때 까지 대기 합니다.
-                Socket client = serverSocket.accept();
+                Socket client = serverSocket.accept();  //TCP 연결 받기
 
                 //TODO#5 - Client와 서버가 연결 되면 HttpRequestHandler를 이용해서 Thread을 생성하고 실행 합니다.
                 Thread thread = new Thread(new HttpRequestHandler(client));

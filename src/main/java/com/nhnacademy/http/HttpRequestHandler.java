@@ -24,13 +24,15 @@ import java.util.Objects;
 /* TODO#6 Java에서 Thread는 implements Runnable or extends Thread를 이용해서 Thread를 만들 수 있습니다.
 *  implements Runnable을 사용하여 구현 합니다.
 */
-public class HttpRequestHandler implements Runnable{
+public class HttpRequestHandler implements Runnable{    //이미 연결된 소켓(SimpleHttpServer)을 받아 HTTP 처리
     private final Socket client;
 
     private final static String CRLF="\r\n";
 
     public HttpRequestHandler(Socket client) {
         //TODO#7 생성자를 초기화 합니다., cleint null or socket close 되었다면 적절히 Exception을 발생시킵니다.
+        if(client==null)throw new IllegalArgumentException();
+        if(client.isClosed())throw new IllegalStateException();
         this.client = client;
     }
 
