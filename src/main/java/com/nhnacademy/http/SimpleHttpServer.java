@@ -35,7 +35,7 @@ public class SimpleHttpServer {
         //TODO#2 serverSocket을 생성합니다.
         this.port=port;
         try {
-            serverSocket = new ServerSocket(this.port);
+            serverSocket = new ServerSocket(this.port); //8080포트를 열고, 그 포트에서 TCP연결 대기하는 서버소켓 생성
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
