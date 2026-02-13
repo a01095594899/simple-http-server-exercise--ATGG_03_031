@@ -15,6 +15,7 @@ package com.nhnacademy.http.context;
 //TODO#3 - Context에 접근할 수 있도록 ContextHolder를 Singleton 구현 합니다.
 //즉 Context가 web server 내에서 공유 됩니다.
 
+//ApplicationContext를 서버 전체에서 하나만  공유하게 만듦
 public class ContextHolder {    //ApplicationContext의 단일 인스턴스에 접근하는 통로(웹 서버 전역 공유 컨텍스트 보장)
     private static final Context context = new ApplicationContext();    //static: 클래스 로딩시 1번만 생성, final:다른 객체로 바뀌지않음, 타입:Context(인터페이스), 서버가 살아있는동안 ApplicationContext는 하나만 존재
     private ContextHolder(){}   //필요 이유: 모든 맴버가 static, 상태도 static, 인스턴스 생성 필요없음, 인스턴스화 금지

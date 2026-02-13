@@ -65,7 +65,7 @@ public class HttpJob implements Executable {    //클라이언트 한명이 보�
         //TODO#7 requestURI()을 이용해서 Context에 등록된 HttpService를 실행 합니다.
         //404에 대해서 대응할 수 있도록 코드를 작성 합니다.
         if(!ResponseUtils.isExist(httpRequest.getRequestURI())){    //요청한 URI가 실제 존재하냐
-            httpService=(HttpService) context.getAttribute(ResponseUtils.DEFAULT_404);      //못 찾으면 무조건 404서비스로 보내서 처리
+            httpService=(HttpService) context.getAttribute(ResponseUtils.DEFAULT_404);      //못 찾으면 무조건 404서비스로 보내서 처리 , getAttribute의 반환 타입이 Object -> 다운캐스팅
         }else {
             try {
                 httpService=(HttpService) context.getAttribute(httpRequest.getRequestURI());    //존재하면 context에서 그 URI에 해당하는 서비스를 꺼내옴
