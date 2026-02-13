@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+//소켓에서 요청읽기 /요청라인, 헤더 구분/첫 줄 파싱/쿼리 파싱/헤더 파싱(구조화된 데이터로 변환)
 @Slf4j
 public class HttpRequestImpl implements HttpRequest {
     /* TODO#2 HttpRequest를 구현 합니다.
@@ -28,7 +29,7 @@ public class HttpRequestImpl implements HttpRequest {
 
     private final Socket client;
 
-    private final Map<String,Object> headerMap = new HashMap<>();   //잡다한 저장소 (http 헤더,메서드, 경로 등)
+    private final Map<String,Object> headerMap = new HashMap<>();   //잡다한 저장소 (http 헤더,메서드, 경로 등)-> 키,값 한쌍 저장방식,키로 조회
     private final Map<String,Object> attributeMap = new HashMap<>();    //서버 내부 임시 붙이는 값 저장용
     private final static String KEY_HTTP_METHOD = "HTTP-METHOD";        //headerMap에 저장할때 쓰는 특수키(헤더키랑 안섞이려고)
     private final static String KEY_QUERY_PARAM_MAP = "HTTP-QUERY-PARAM-MAP";
@@ -43,7 +44,7 @@ public class HttpRequestImpl implements HttpRequest {
     //실제 동작이 가능하도록 만드는 과정
     private void initialize() {
 
-        try{    //소켓에서 들어오는 바이트를 문자로 변환(inputStreamReader) / 줄 단위로 읽기 위함(BufferedReader)
+        try{    //소켓에서 들어오는 바이트를 문자로 변환(inputStreamReader) / 줄 단위로 읽기 위함(BufferedReader) 요청,요청 읽음
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream()));
 
             while (true) {
@@ -70,7 +71,7 @@ public class HttpRequestImpl implements HttpRequest {
     @Override
     public String getMethod() { //GET 반환
         return String.valueOf(headerMap.get(KEY_HTTP_METHOD));
-    }
+    } //valueOf : String 객체로 변환
     @Override
     public String getParameter(String name) {       //name의 키값 반환
         return String.valueOf(getParameterMap().get(name));
@@ -98,7 +99,7 @@ public class HttpRequestImpl implements HttpRequest {
         return String.valueOf(headerMap.get(KEY_REQUEST_PATH));
     }
 
-    private boolean isFirstLine(String line){   //GET / POST가 포함되면 첫 줄이다
+    private boolean isFirstLine(String line){   //GET / POST가 첫 줄이면 true
         if( line.toUpperCase().indexOf("GET") > -1 || line.toUpperCase().indexOf("POST") > -1 ){
             return true;
         }
@@ -107,7 +108,7 @@ public class HttpRequestImpl implements HttpRequest {
 
     private boolean isEndLine(String s){    //빈 줄이면 헤더 끝
         return Objects.isNull(s) || s.equals("") ? true : false;
-    }
+    }//마지막 줄 비어있으면 true
 
     private void parseHeader(String s){ //Host: value 같은 줄을 Map에 저장
         String[] hStr = s.split(HEADER_DELIMER);
@@ -123,21 +124,21 @@ public class HttpRequestImpl implements HttpRequest {
         String arr[] = s.split(" ");
         //http 메서드 파싱
         if (arr.length > 0) {
-            headerMap.put(KEY_HTTP_METHOD, s.split(" ")[0]);    //저장
+            headerMap.put(KEY_HTTP_METHOD, s.split(" ")[0]);    //HTTP 요청 라인에서 메서드 (파싱)추출->headerMap에 저장
         }
         //쿼리 파라미터 파싱
         if (arr.length > 2) {
             Map<String, String> queryMap = new HashMap<>();
-            int questionIndex = arr[1].indexOf("?");
+            int questionIndex = arr[1].indexOf("?");    //arr[1]에서 쿼리 ? 시작위치 찾기
             String httpRequestPath;
 
             if(questionIndex>0){
-                httpRequestPath = arr[1].substring(0, questionIndex);
+                httpRequestPath = arr[1].substring(0, questionIndex);   //arr[1]에서 0부터 ?가 나오기 전 문자 잘라내서 가져옴
             }else{
                 httpRequestPath = arr[1];
             }
 
-            String queryString = arr[1].substring(questionIndex + 1, arr[1].length());
+            String queryString = arr[1].substring(questionIndex + 1, arr[1].length());  //?부터 arr[1]의 길이 전 까지 자름
 
             //queryMap
             if (Objects.nonNull(queryString) && !httpRequestPath.equals(queryString) ) {

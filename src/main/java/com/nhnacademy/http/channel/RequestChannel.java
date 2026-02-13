@@ -15,6 +15,7 @@ package com.nhnacademy.http.channel;
 import java.util.LinkedList;
 import java.util.Queue;
 
+//2.작업 큐
 public class RequestChannel {
     private final Queue<Executable> requestQueue;
     private static final long QUEUE_MAX_SIZE = 10;

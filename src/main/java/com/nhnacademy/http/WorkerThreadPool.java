@@ -16,6 +16,7 @@ import com.nhnacademy.http.channel.RequestChannel;
 
 import java.util.Objects;
 
+//작업 실행
 public class WorkerThreadPool {
     private final int poolSize;
 

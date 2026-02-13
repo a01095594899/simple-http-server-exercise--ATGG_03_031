@@ -23,6 +23,7 @@ import java.io.*;
 import java.net.Socket;
 import java.util.Objects;
 
+//4. 요청 처리     하나의 클라이언트(소켓) 요청을 받아 파싱하고, 적절한 응답을 생성후 전송하고 연결을 종료
 @Slf4j
 public class HttpJob implements Executable {
 
@@ -31,7 +32,7 @@ public class HttpJob implements Executable {
 
     private final Socket client;
 
-    public HttpJob(Socket client) {
+    public HttpJob(Socket client) { //이미 연결된 소켓을 전달 받음
         /*TODO#5 client null check, IllegalArgumentException 발생 합니다. 적절한 ErrorMessage를 작성하세요
             httpRequest, httpResponse, client 초기화 합니다.
          */
@@ -53,7 +54,7 @@ public class HttpJob implements Executable {
         log.debug("uri:{}", httpRequest.getRequestURI());
         log.debug("clinet-closed:{}",client.isClosed());
 
-        String responseBody = null;
+        String responseBody = null; //그냥 변수 선언만 해둠
         String responseHeader = null;
 
         /*TODO#6 /index.html을 요청시  httpRequest.getRequestURI()에 해당되는 html 파일이 존재 하지 않는다면  Http Status Code : 404 Not Found 응답 합니다.
@@ -67,6 +68,7 @@ public class HttpJob implements Executable {
                 //404 - not -found
                 responseBody = ResponseUtils.tryGetBodyFromFile(ResponseUtils.DEFAULT_404);
                 responseHeader = ResponseUtils.createResponseHeader(404,"utf-8",responseBody.getBytes( "utf-8").length);
+                //responseBody문자열을 UTF-8 인코딩으로 바이트 배열로 변환 후 그 바이트 배열의 길이를 구하는 것
             }catch (IOException e){
                 throw new RuntimeException(e);
             }

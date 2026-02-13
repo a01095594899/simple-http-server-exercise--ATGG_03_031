@@ -19,7 +19,7 @@ import java.net.Socket;
 import java.nio.charset.Charset;
 import java.util.Objects;
 
-
+//클라이언트(소켓)로 HTTP 응답을 쓰기 위한 response 구현 클래스
 public class HttpResponseImpl implements HttpResponse {
     //TODO#4 HttpResponse를 구현 합니다.
 
@@ -33,7 +33,7 @@ public class HttpResponseImpl implements HttpResponse {
         }
         this.socket = socket;
         try {
-            this.out=new DataOutputStream(socket.getOutputStream());
+            this.out=new DataOutputStream(socket.getOutputStream());    //기본 자료형, 길이 정보를 바이너리 형태로 쉽게 전송하기위해 사용
         }catch (IOException e){
             throw new RuntimeException(e);
         }

@@ -20,7 +20,7 @@ import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-
+//1.연결 수락
 @Slf4j
 public class SimpleHttpServer {
 
