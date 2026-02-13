@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 public class IndexHttpService implements HttpService{
@@ -35,12 +36,16 @@ public class IndexHttpService implements HttpService{
             //TODO#9 CounterUtils.increaseAndGet()를 이용해서 context에 있는 counter 값을 증가시키고, 반환되는 값을 index.html에 반영 합니다.
             //${count} <-- counter 값을 치환 합니다.
             responseBody = responseBody.replace("${count}",String.valueOf(CounterUtils.increaseAndGet()));  //HTML안 ${count}라는 문자열 있다고 가정, 서버 전역 카운터 1증가,그 증가값을 ${count}에 넣음
+
+            String userId=httpRequest.getParameter("userId");
+            if(userId==null||"null".equals(userId)) userId="";
+            responseBody=responseBody.replace("${userId}",userId);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
+        byte[] bodyBytes=responseBody.getBytes(StandardCharsets.UTF_8);
         //Header-설정
-        String responseHeader = ResponseUtils.createResponseHeader(200,"UTF-8",responseBody.length());  //HTTP 응답헤더 생성 : 상태코드:200(성공),문자셋:UTF-8, Content-Length:바디 길이
+        String responseHeader = ResponseUtils.createResponseHeader(200,"UTF-8",bodyBytes.length);  //HTTP 응답헤더 생성 : 상태코드:200(성공),문자셋:UTF-8, Content-Length:바디 길이
 
         //PrintWriter 응답    응답 전송
         try(PrintWriter bufferedWriter = httpResponse.getWriter();){    //소켓 OutputStream을 감싼 PrintWriter 가져옴, 자동 close(try-resource)
