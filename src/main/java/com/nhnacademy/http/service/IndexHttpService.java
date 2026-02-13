@@ -41,7 +41,7 @@ public class IndexHttpService implements HttpService{
 
 
         //PrintWriter 응답
-        try(PrintWriter bufferedWriter = null){
+        try(PrintWriter bufferedWriter = httpResponse.getWriter();){
             bufferedWriter.write(responseHeader);
             bufferedWriter.write(responseBody);
             bufferedWriter.flush();

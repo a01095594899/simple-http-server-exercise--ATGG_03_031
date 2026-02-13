@@ -70,7 +70,7 @@ public class HttpJob implements Executable {
 
         //TODO#7 httpService.service() 호출 합니다. 호출시 예외 Method Not Allowd 관련 Exception이 발생하면 httpService에 MethodNotAllowdService 객체를 생성해서 할당 합니다.
         try {
-            httpService.service(httpRequest,httpResponse);
+            httpService.service(httpRequest,httpResponse);  //현 요청을 해당 서비스에 넘겨서 처리
         }catch (RuntimeException e){
             httpService=new MethodNotAllowedService();
             httpService.service(httpRequest,httpResponse);
