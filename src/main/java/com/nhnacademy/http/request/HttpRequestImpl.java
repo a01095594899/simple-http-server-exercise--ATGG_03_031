@@ -51,14 +51,14 @@ public class HttpRequestImpl implements HttpRequest {
                 if (isFirstLine(line)) {
                     parseHttpRequestInfo(line);
                 } else if (isEndLine(line)) {
-                    // ✅ 여기서만 헤더 끝!
+                    // 여기서만 헤더 끝
                     break;
                 } else {
                     parseHeader(line);
                 }
             }
 
-            // ✅ 2) 헤더 다 읽고 난 "다음"에 body 처리 (while 밖!)
+            // 2) 헤더 다 읽고 난 "다음"에 body 처리 (while 밖!)
             String method = getMethod();
             Object clObj = headerMap.get("Content-Length");
             String contentLengthStr = clObj == null ? null : String.valueOf(clObj);
