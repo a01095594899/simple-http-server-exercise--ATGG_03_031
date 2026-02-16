@@ -16,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.net.Socket;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -38,34 +40,83 @@ public class HttpRequestImpl implements HttpRequest {
     }
 
     private void initialize() {
-
-        try{
+        try {
             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(client.getInputStream()));
 
+            // 1) request line + headers 읽기
             while (true) {
                 String line = bufferedReader.readLine();
                 log.debug("line:{}", line);
 
                 if (isFirstLine(line)) {
                     parseHttpRequestInfo(line);
-                }else if (isEndLine(line)){
+                } else if (isEndLine(line)) {
+                    // ✅ 여기서만 헤더 끝!
                     break;
-                }else{
+                } else {
                     parseHeader(line);
                 }
             }
+
+            // ✅ 2) 헤더 다 읽고 난 "다음"에 body 처리 (while 밖!)
+            String method = getMethod();
+            Object clObj = headerMap.get("Content-Length");
+            String contentLengthStr = clObj == null ? null : String.valueOf(clObj);
+
+            Object ctObj = headerMap.get("Content-Type");
+            String contentType = ctObj == null ? null : String.valueOf(ctObj);
+
+            if ("POST".equalsIgnoreCase(method) && contentLengthStr != null) {
+                int contentLength = Integer.parseInt(contentLengthStr.trim());
+
+                char[] bodyChars = new char[contentLength];
+                int readTotal = 0;
+                while (readTotal < contentLength) {
+                    int r = bufferedReader.read(bodyChars, readTotal, contentLength - readTotal);
+                    if (r == -1) break;
+                    readTotal += r;
+                }
+
+                String body = new String(bodyChars, 0, readTotal);
+                log.debug("body:{}", body);
+
+                if (contentType != null && contentType.toLowerCase().startsWith("application/x-www-form-urlencoded")) {
+                    Map<String, String> bodyMap = new HashMap<>();
+
+                    String[] pairs = body.split("&");
+                    for (String pair : pairs) {
+                        int eq = pair.indexOf('=');
+                        if (eq < 0) continue;
+
+                        String k = pair.substring(0, eq);
+                        String v = pair.substring(eq + 1);
+
+                        String key = URLDecoder.decode(k, StandardCharsets.UTF_8);
+                        String value = URLDecoder.decode(v, StandardCharsets.UTF_8);
+                        bodyMap.put(key.trim(), value.trim());
+                    }
+
+                    Map<String, String> paramMap = getParameterMap();
+                    if (paramMap == null) paramMap = new HashMap<>();
+                    paramMap.putAll(bodyMap);
+                    headerMap.put(KEY_QUERY_PARAM_MAP, paramMap);
+                }
+            }
+
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
-
     }
+
     @Override
     public String getMethod() {
         return String.valueOf(headerMap.get(KEY_HTTP_METHOD));
     }
     @Override
     public String getParameter(String name) {
-        return String.valueOf(getParameterMap().get(name));
+        Map<String, String> map=getParameterMap();
+        if(map==null) return null;
+        return map.get(name);
     }
 
     @Override
@@ -75,7 +126,8 @@ public class HttpRequestImpl implements HttpRequest {
 
     @Override
     public String getHeader(String name) {
-        return String.valueOf(headerMap.get(name));
+        Object v=headerMap.get(name);
+        return v==null?null:String.valueOf(v);
     }
     @Override
     public void setAttribute(String name, Object o) {
@@ -91,13 +143,8 @@ public class HttpRequestImpl implements HttpRequest {
     }
 
     private boolean isFirstLine(String line){
-        if(Objects.isNull(line)){
-            return false;
-        }
-        if( line.toUpperCase().indexOf("GET") > -1 || line.toUpperCase().indexOf("POST") > -1 ){
-            return true;
-        }
-        return false;
+        if (line == null) return false;
+        return line.startsWith("GET ") || line.startsWith("POST ");
     }
 
     private boolean isEndLine(String s){
@@ -105,11 +152,17 @@ public class HttpRequestImpl implements HttpRequest {
     }
 
     private void parseHeader(String s){
-        String[] hStr = s.split(HEADER_DELIMER);
-        String key = hStr[0].trim();
-        String value = hStr[1].trim();
+        int idx = s.indexOf(':');
+        if (idx < 0) {
+            // ':' 없는 이상한 라인(접속 문제/파싱 꼬임/라인폴딩 등)은 무시
+            log.debug("skip header line(no colon): {}", s);
+            return;
+        }
 
-        if(Objects.nonNull(key) && key.length()>0) {
+        String key = s.substring(0, idx).trim();
+        String value = s.substring(idx + 1).trim();
+
+        if(!key.isEmpty()) {
             headerMap.put(key, value);
         }
     }

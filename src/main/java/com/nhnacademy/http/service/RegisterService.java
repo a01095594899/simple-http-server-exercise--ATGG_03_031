@@ -47,6 +47,9 @@ public class RegisterService implements HttpService{
         log.debug("userId: {}", userId);
         log.debug("userPassword length: {}", userPassword == null ? 0 : userPassword.length());
         log.debug("userEmail: {}", userEmail);
+        log.debug("paramMap={}", httpRequest.getParameterMap());
+        log.debug("userId={}", httpRequest.getParameter("userId"));
+
 
         // userId를 query param으로 안전하게 인코딩
         String encodedUserId = userId == null ? "" : URLEncoder.encode(userId, StandardCharsets.UTF_8);
